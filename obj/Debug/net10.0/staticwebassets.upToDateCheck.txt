@@ -1,0 +1,4 @@
+wwwroot\index.html
+wwwroot\index copy.html
+C:\temp\DevAssist_Bare_Work\wwwroot\index copy.html
+C:\temp\DevAssist_Bare_Work\wwwroot\index.html

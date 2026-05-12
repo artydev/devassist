@@ -1,0 +1,16 @@
+﻿<!DOCTYPE html>
+<html>
+<body>
+    <input type="text" id="msg"><button onclick="send()">Send</button>
+    <p id="out"></p>
+    <script>async function send() {
+            const res = await fetch('/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ messages: [{role: 'user', content: document.getElementById('msg').value}] })
+            });
+            const data = await res.json();
+            document.getElementById('out').innerText = data.content;
+        }</script>
+</body>
+</html>

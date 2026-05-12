@@ -1,0 +1,1588 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>DevAssist</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism-tomorrow.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-bash.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-typescript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-css.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-markup.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0f;
+            --surface: #13131a;
+            --surface2: #1a1a24;
+            --border: #2a2a3a;
+            --accent: #7c6aff;
+            --accent-glow: rgba(124,106,255,0.18);
+            --accent2: #ff6a9b;
+            --text: #e8e6f0;
+            --text-muted: #6b6880;
+            --user-bg: #1e1b2e;
+            --asst-bg: #131318;
+            --sidebar-w: 260px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+            body::before {
+                content: '';
+                position: fixed;
+                top: -30%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 600px;
+                height: 400px;
+                background: radial-gradient(ellipse, rgba(124,106,255,0.07) 0%, transparent 70%);
+                pointer-events: none;
+                z-index: 0;
+            }
+
+        /* ── Sidebar ── */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+            transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+        }
+
+            #sidebar.collapsed {
+                transform: translateX(calc(-1 * var(--sidebar-w)));
+            }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 16px 14px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        #clearLinks {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+            #clearLinks:hover {
+                color: var(--accent2);
+                background: rgba(255,106,155,0.08);
+            }
+
+        .sidebar-new {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        #newChatBtn {
+            width: 100%;
+            padding: 9px 14px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(124,106,255,0.3);
+            border-radius: 8px;
+            color: var(--accent);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+            #newChatBtn:hover {
+                background: rgba(124,106,255,0.28);
+                border-color: var(--accent);
+                color: #fff;
+            }
+
+        #linksList {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+            #linksList::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            #linksList::-webkit-scrollbar-thumb {
+                background: var(--border);
+                border-radius: 2px;
+            }
+
+        .sidebar-empty {
+            padding: 32px 20px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px 7px 14px;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+            .link-item:hover {
+                background: var(--surface2);
+            }
+
+            .link-item.active {
+                background: var(--surface2);
+                border-left: 2px solid var(--accent);
+                padding-left: 12px;
+            }
+
+        .link-anchor {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.81rem;
+            color: var(--text);
+            text-decoration: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.4;
+            transition: color 0.15s;
+        }
+
+            .link-anchor:hover {
+                color: var(--accent);
+            }
+
+            .link-anchor.hidden {
+                display: none;
+            }
+
+        .link-rename {
+            flex: 1;
+            min-width: 0;
+            background: var(--surface2);
+            border: 1px solid var(--accent);
+            border-radius: 5px;
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.81rem;
+            padding: 2px 7px;
+            outline: none;
+            display: none;
+        }
+
+            .link-rename.active {
+                display: block;
+            }
+
+        .link-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding: 0 14px 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 1px;
+            opacity: 0;
+            transition: opacity 0.15s;
+            flex-shrink: 0;
+        }
+
+        .link-item:hover .link-actions {
+            opacity: 1;
+        }
+
+        .link-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 3px 5px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            line-height: 1;
+            transition: color 0.15s, background 0.15s;
+        }
+
+            .link-action-btn:hover {
+                color: var(--accent);
+                background: var(--accent-glow);
+            }
+
+            .link-action-btn.del:hover {
+                color: var(--accent2);
+                background: rgba(255,106,155,0.1);
+            }
+
+            .link-action-btn.share-btn-small:hover {
+                color: #6be67a;
+                background: rgba(107,230,122,0.08);
+            }
+
+        #sidebarToggle {
+            position: fixed;
+            top: 50%;
+            left: var(--sidebar-w);
+            transform: translateY(-50%);
+            width: 20px;
+            height: 48px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            z-index: 21;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: left 0.28s cubic-bezier(0.4,0,0.2,1), background 0.2s;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+            #sidebarToggle:hover {
+                background: var(--surface2);
+                color: var(--accent);
+            }
+
+            #sidebarToggle.collapsed {
+                left: 0;
+            }
+
+        /* ── Main ── */
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: var(--sidebar-w);
+            transition: margin-left 0.28s cubic-bezier(0.4,0,0.2,1);
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+            #main.expanded {
+                margin-left: 0;
+            }
+
+        h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 28px 0 24px;
+            width: 100%;
+            max-width:1024px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            h2::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: linear-gradient(to right, var(--border), transparent);
+            }
+
+        /* ── Messages ── */
+        #messages {
+            width: 100%;
+            max-width: 1024px;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 160px;
+        }
+
+        .msg {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeSlide 0.25s ease;
+            position: relative;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg.user {
+            background: var(--user-bg);
+            border-left: 3px solid var(--accent);
+        }
+
+        .msg.assistant {
+            background: var(--asst-bg);
+            border-left: 3px solid transparent;
+        }
+
+        .msg b {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .msg.user b {
+            color: var(--accent);
+        }
+
+        .msg.assistant b {
+            color: var(--accent2);
+        }
+
+        .msg-content {
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--text);
+        }
+
+            .msg-content p {
+                margin-bottom: 0.75em;
+            }
+
+                .msg-content p:last-child {
+                    margin-bottom: 0;
+                }
+
+            .msg-content ul, .msg-content ol {
+                padding-left: 1.5em;
+                margin-bottom: 0.75em;
+            }
+
+            .msg-content li {
+                margin-bottom: 0.3em;
+            }
+
+            .msg-content h1, .msg-content h2, .msg-content h3 {
+                font-weight: 700;
+                margin-bottom: 0.5em;
+            }
+
+            .msg-content strong {
+                color: #c5c0e8;
+            }
+
+            .msg-content code:not(pre code) {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.82em;
+                background: rgba(124,106,255,0.12);
+                color: #b8a8ff;
+                padding: 2px 6px;
+                border-radius: 4px;
+                border: 1px solid rgba(124,106,255,0.2);
+            }
+
+        /* ── Code blocks ── */
+        pre {
+            background: #0e0e14 !important;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 18px;
+            overflow-x: auto;
+            margin: 0.75em 0;
+            position: relative;
+        }
+
+            pre::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: linear-gradient(to right, var(--accent), var(--accent2));
+                border-radius: 8px 8px 0 0;
+            }
+
+            pre code {
+                font-family: 'JetBrains Mono', monospace !important;
+                font-size: 0.82rem;
+                line-height: 1.6;
+            }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+            z-index: 2;
+        }
+
+            .copy-btn:hover {
+                color: var(--accent);
+                border-color: var(--accent);
+                background: var(--accent-glow);
+            }
+
+            .copy-btn.copied {
+                color: #6be67a;
+                border-color: #6be67a;
+                background: rgba(107,230,122,0.08);
+            }
+
+        /* ── Input bar ── */
+        .input-bar {
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-w);
+            right: 0;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 16px 20px;
+            background: linear-gradient(to top, var(--bg) 70%, transparent);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+            transition: left 0.28s cubic-bezier(0.4,0,0.2,1);
+        }
+
+            .input-bar.expanded {
+                left: 0;
+            }
+
+        .model-select {
+            padding: 10px 28px 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            outline: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.2s, color 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            align-self: flex-end;
+        }
+
+            .model-select:hover, .model-select:focus {
+                border-color: var(--accent);
+                color: var(--text);
+            }
+
+            .model-select option {
+                background: var(--surface2);
+                color: var(--text);
+            }
+
+        .input-wrap {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        #userInput {
+            width: 100%;
+            padding: 12px 44px 12px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            resize: none;
+            overflow-y: auto;
+            max-height: 220px;
+            min-height: 46px;
+            line-height: 1.5;
+            display: block;
+        }
+
+            #userInput::placeholder {
+                color: var(--text-muted);
+            }
+
+            #userInput:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-glow);
+            }
+
+        #codeIcon {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 26px;
+            height: 26px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-glow);
+            border: 1px solid rgba(124,106,255,0.4);
+            border-radius: 6px;
+            color: var(--accent);
+            font-size: 0.8rem;
+            pointer-events: none;
+            animation: iconPop 0.2s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes iconPop {
+            from {
+                transform: scale(0.6);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .input-bar button {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            align-self: flex-end;
+        }
+
+            .input-bar button:hover {
+                background: #9181ff;
+                box-shadow: 0 0 16px var(--accent-glow);
+            }
+
+            .input-bar button:active {
+                transform: scale(0.97);
+            }
+
+            .input-bar button.is-loading {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background: var(--surface2);
+            }
+
+        #stopBtn {
+            background: var(--surface2);
+            border: 1px solid #ff6a9b44;
+            color: var(--accent2);
+        }
+
+            #stopBtn:hover {
+                background: rgba(255,106,155,0.1);
+                border-color: var(--accent2);
+                box-shadow: none;
+            }
+
+        #shareBtn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+            #shareBtn:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+                background: var(--accent-glow);
+                box-shadow: none;
+            }
+
+            #shareBtn.shared {
+                border-color: #6be67a;
+                color: #6be67a;
+                background: rgba(107,230,122,0.08);
+            }
+
+        /* ── Toast ── */
+        #toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.82rem;
+            padding: 8px 18px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+            #toast.show {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+
+        /* ── Loader ── */
+        .loader {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 0;
+        }
+
+            .loader span {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--accent);
+                animation: pulse 1.2s ease-in-out infinite;
+            }
+
+                .loader span:nth-child(2) {
+                    background: color-mix(in srgb, var(--accent) 60%, var(--accent2));
+                    animation-delay: 0.2s;
+                }
+
+                .loader span:nth-child(3) {
+                    background: var(--accent2);
+                    animation-delay: 0.4s;
+                }
+
+        @keyframes pulse {
+            0%,100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+        }
+
+        /* ── Share modal ── */
+        #shareModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+            #shareModal.open {
+                display: flex;
+            }
+
+        .modal-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px 28px 24px;
+            width: min(480px, 90vw);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .modal-warn {
+            font-size: 0.8rem;
+            color: var(--accent2);
+            background: rgba(255,106,155,0.08);
+            border: 1px solid rgba(255,106,155,0.2);
+            border-radius: 7px;
+            padding: 9px 13px;
+            line-height: 1.5;
+        }
+
+        .modal-url {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 13px;
+            color: var(--text-muted);
+            word-break: break-all;
+            max-height: 72px;
+            overflow-y: auto;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+            .modal-btn.cancel {
+                background: var(--surface2);
+                color: var(--text-muted);
+            }
+
+                .modal-btn.cancel:hover {
+                    color: var(--text);
+                }
+
+            .modal-btn.copy {
+                background: var(--accent);
+                color: #fff;
+            }
+
+                .modal-btn.copy:hover {
+                    background: #9181ff;
+                }
+
+                .modal-btn.copy.done {
+                    background: rgba(107,230,122,0.15);
+                    color: #6be67a;
+                    border: 1px solid #6be67a33;
+                }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--accent);
+            }
+    </style>
+</head>
+<body>
+
+    <!-- ── Sidebar ── -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title">💬 Chats</span>
+            <button id="clearLinks" title="Remove all">Clear</button>
+        </div>
+        <div class="sidebar-new">
+            <button id="newChatBtn">✦ New chat</button>
+        </div>
+        <div id="linksList"></div>
+    </aside>
+
+    <button id="sidebarToggle" title="Toggle sidebar">&#8249;</button>
+
+    <!-- ── Main ── -->
+    <div id="main">
+        <h2>⚡ DevAssist - Albert</h2>
+        <div id="messages"></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- ── Share modal ── -->
+    <div id="shareModal">
+        <div class="modal-box">
+            <div class="modal-title">Share conversation</div>
+            <div id="modalWarn" class="modal-warn" style="display:none"></div>
+            <div id="modalUrl" class="modal-url"></div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="modalCancel">Cancel</button>
+                <button class="modal-btn copy" id="modalCopy">Copy link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Input bar ── -->
+    <div class="input-bar" id="inputBar">
+        <select class="model-select" id="modelSelect"></select>
+        <div class="input-wrap">
+            <textarea id="userInput" placeholder="Type a message… (Shift+Enter for newline)" rows="1"></textarea>
+            <span id="codeIcon" title="Code detected — syntax highlighting applied">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 4L1 8L5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M11 4L15 8L11 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M9.5 2.5L6.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </span>
+        </div>
+        <button id="sendBtn">Send</button>
+        <button id="stopBtn" style="display:none">Stop</button>
+        <button id="shareBtn" title="Share conversation">Share</button>
+    </div>
+
+    <script>
+    // ── Config ──────────────────────────────────────────────────────────────────
+
+        const API_URL = "/chat";
+
+        const MODELS = [
+            "openai/gpt-oss-120b",
+            "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+            "mistralai/Mistral-Small-3.2-24B-Instruct-2506", 
+            "mistralai/Ministral-3-8B-Instruct-2512"
+        ];
+
+        const LANG_ALIASES = {
+            "c#": "csharp", "cs": "csharp",
+            "js": "javascript", "ts": "typescript",
+            "sh": "bash", "shell": "bash", "zsh": "bash",
+            "html": "markup", "xml": "markup", "svg": "markup",
+        };
+
+        const CODE_SIGNALS = [
+            "{", "}", "=>", "function ", "const ", "let ", "var ",
+            "def ", "import ", "class ", "return ", "if (", "for (", "while (",
+            "#include", "SELECT ", "FROM ", "<?php", "#!/"
+        ];
+
+        const LOADER_HTML = '<div class="loader"><span></span><span></span><span></span></div>';
+        const LINKS_KEY = "chat_saved_links_v2";  // new key — clean break from old format
+        const DB_NAME = "devassist";
+        const DB_VERSION = 1;
+        const STORE_NAME = "chats";
+
+        // URL share limit — warn above this many chars
+        const SHARE_WARN_CHARS = 6000;
+
+        // ── IndexedDB ────────────────────────────────────────────────────────────────
+
+        let db = null;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = e => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains(STORE_NAME)) {
+                        const store = d.createObjectStore(STORE_NAME, { keyPath: "id" });
+                        store.createIndex("createdAt", "createdAt", { unique: false });
+                    }
+                };
+                req.onsuccess = e => resolve(e.target.result);
+                req.onerror = e => reject(e.target.error);
+            });
+        }
+
+        async function dbSaveChat(chat) {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).put(chat);
+            return new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+        }
+
+        async function dbGetChat(id) {
+            return new Promise((res, rej) => {
+                const tx = db.transaction(STORE_NAME, "readonly");
+                const req = tx.objectStore(STORE_NAME).get(id);
+                req.onsuccess = e => res(e.target.result || null);
+                req.onerror = e => rej(e.target.error);
+            });
+        }
+
+        async function dbDeleteChat(id) {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).delete(id);
+            return new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+        }
+
+        // ── State ────────────────────────────────────────────────────────────────────
+
+        const state = {
+            messages: [],
+            model: MODELS[0],
+            loading: false,
+            currentId: null,   // UUID of the chat currently open (null = unsaved new chat)
+        };
+
+        let activeInterval = null;
+        let sidebarOpen = true;
+
+        // ── DOM refs ─────────────────────────────────────────────────────────────────
+
+        const messagesEl = document.getElementById("messages");
+        const inputEl = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const shareBtn = document.getElementById("shareBtn");
+        const modelSel = document.getElementById("modelSelect");
+        const toastEl = document.getElementById("toast");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const mainEl = document.getElementById("main");
+        const inputBar = document.getElementById("inputBar");
+        const linksList = document.getElementById("linksList");
+        const newChatBtn = document.getElementById("newChatBtn");
+        const clearLinksBtn = document.getElementById("clearLinks");
+        const codeIcon = document.getElementById("codeIcon");
+        const shareModal = document.getElementById("shareModal");
+        const modalCancel = document.getElementById("modalCancel");
+        const modalCopy = document.getElementById("modalCopy");
+        const modalUrl = document.getElementById("modalUrl");
+        const modalWarn = document.getElementById("modalWarn");
+
+        // ── Model selector ───────────────────────────────────────────────────────────
+
+        MODELS.forEach(mdl => {
+            const opt = document.createElement("option");
+            opt.value = mdl;
+            opt.textContent = mdl.split("/")[1];
+            modelSel.appendChild(opt);
+        });
+
+        modelSel.value = state.model;
+        modelSel.addEventListener("change", () => { state.model = modelSel.value; });
+
+        // ── Utilities ─────────────────────────────────────────────────────────────────
+
+        function esc(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function resolveLanguage(raw) {
+            const key = (raw || "").toLowerCase();
+            return LANG_ALIASES[key] || key;
+        }
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            setTimeout(() => toastEl.classList.remove("show"), 2500);
+        }
+
+        function scrollToBottom(smooth = false) {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: smooth ? "smooth" : "instant" });
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        }
+
+        function firstUserLabel(messages) {
+            const first = messages.find(m => m.role === "user");
+            if (!first) return "Untitled chat";
+            const t = first.content.trim();
+            return t.slice(0, 42) + (t.length > 42 ? "…" : "");
+        }
+
+        // ── Code detection ────────────────────────────────────────────────────────────
+
+        function looksLikeCode(text) {
+            if (text.split("\n").length < 2) return false;
+            return CODE_SIGNALS.filter(s => text.includes(s)).length >= 2;
+        }
+
+        // ── Sidebar toggle ────────────────────────────────────────────────────────────
+
+        function setSidebar(open) {
+            sidebarOpen = open;
+            sidebar.classList.toggle("collapsed", !open);
+            sidebarToggle.classList.toggle("collapsed", !open);
+            mainEl.classList.toggle("expanded", !open);
+            inputBar.classList.toggle("expanded", !open);
+            sidebarToggle.innerHTML = open ? "&#8249;" : "&#8250;";
+        }
+
+        sidebarToggle.addEventListener("click", () => setSidebar(!sidebarOpen));
+
+        // ── Saved links (localStorage — now just {id, label, model, createdAt}) ───────
+
+        function loadLinks() {
+            try { return JSON.parse(localStorage.getItem(LINKS_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function saveLinks(links) {
+            localStorage.setItem(LINKS_KEY, JSON.stringify(links));
+        }
+
+        function upsertLink(id, label, model) {
+            const links = loadLinks();
+            const existing = links.find(l => l.id === id);
+            if (existing) {
+                existing.label = label;
+            } else {
+                links.unshift({ id, label, model, createdAt: Date.now() });
+            }
+            saveLinks(links);
+        }
+
+        function removeLink(id) {
+            saveLinks(loadLinks().filter(l => l.id !== id));
+        }
+
+        function buildLinkRow(link) {
+            const item = document.createElement("div");
+            item.className = "link-item" + (link.id === state.currentId ? " active" : "");
+            item.dataset.id = link.id;
+
+            const anchor = document.createElement("span");
+            anchor.className = "link-anchor";
+            anchor.title = link.label;
+            anchor.textContent = link.label;
+
+            const renameInput = document.createElement("input");
+            renameInput.type = "text";
+            renameInput.className = "link-rename";
+            renameInput.value = link.label;
+            renameInput.maxLength = 80;
+
+            const actions = document.createElement("div");
+            actions.className = "link-actions";
+
+            const renameBtn = document.createElement("button");
+            renameBtn.className = "link-action-btn";
+            renameBtn.title = "Rename";
+            renameBtn.textContent = "✏";
+
+            const shareSmall = document.createElement("button");
+            shareSmall.className = "link-action-btn share-btn-small";
+            shareSmall.title = "Share";
+            shareSmall.textContent = "⬆";
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "link-action-btn del";
+            deleteBtn.title = "Delete";
+            deleteBtn.textContent = "✕";
+
+            actions.appendChild(renameBtn);
+            actions.appendChild(shareSmall);
+            actions.appendChild(deleteBtn);
+            item.appendChild(anchor);
+            item.appendChild(renameInput);
+            item.appendChild(actions);
+
+            // ── Click: load chat ──
+            anchor.addEventListener("click", () => loadChat(link.id));
+            item.addEventListener("click", e => {
+                if (!e.target.closest("button") && !e.target.closest("input")) loadChat(link.id);
+            });
+
+            // ── Rename ──
+            function startRename() {
+                anchor.classList.add("hidden");
+                renameInput.classList.add("active");
+                renameInput.focus(); renameInput.select();
+            }
+
+            async function commitRename() {
+                const newLabel = renameInput.value.trim() || link.label;
+                link.label = newLabel;
+                anchor.textContent = newLabel; anchor.title = newLabel;
+                renameInput.classList.remove("active"); anchor.classList.remove("hidden");
+                // Persist label in both localStorage and IndexedDB
+                const all = loadLinks();
+                const entry = all.find(l => l.id === link.id);
+                if (entry) { entry.label = newLabel; saveLinks(all); }
+                const chat = await dbGetChat(link.id);
+                if (chat) { chat.label = newLabel; await dbSaveChat(chat); }
+            }
+
+            renameBtn.addEventListener("click", e => { e.stopPropagation(); startRename(); });
+            anchor.addEventListener("dblclick", e => { e.preventDefault(); startRename(); });
+            renameInput.addEventListener("blur", commitRename);
+            renameInput.addEventListener("keydown", e => {
+                if (e.key === "Enter") { e.preventDefault(); commitRename(); }
+                if (e.key === "Escape") { renameInput.value = link.label; commitRename(); }
+            });
+
+            // ── Share from sidebar ──
+            shareSmall.addEventListener("click", async e => {
+                e.stopPropagation();
+                const chat = await dbGetChat(link.id);
+                if (chat) openShareModal(chat.messages, chat.model);
+            });
+
+            // ── Delete ──
+            deleteBtn.addEventListener("click", async e => {
+                e.stopPropagation();
+                await dbDeleteChat(link.id);
+                removeLink(link.id);
+                // If it was the open chat, start fresh
+                if (state.currentId === link.id) startNewChat();
+                item.style.opacity = "0";
+                item.style.transition = "opacity 0.2s";
+                setTimeout(renderLinks, 200);
+            });
+
+            return item;
+        }
+
+        function renderLinks() {
+            const links = loadLinks();
+            linksList.innerHTML = "";
+
+            if (links.length === 0) {
+                linksList.innerHTML = `<div class="sidebar-empty">
+                No saved chats yet.<br><br>
+                Start a conversation and it will<br>appear here automatically.
+            </div>`;
+                return;
+            }
+
+            links.forEach(link => linksList.appendChild(buildLinkRow(link)));
+        }
+
+        clearLinksBtn.addEventListener("click", async () => {
+            const links = loadLinks();
+            if (!links.length) return;
+            if (!confirm("Delete all saved chats? This cannot be undone.")) return;
+            for (const l of links) await dbDeleteChat(l.id);
+            saveLinks([]);
+            renderLinks();
+            startNewChat();
+        });
+
+        // ── Load a chat from IndexedDB ────────────────────────────────────────────────
+
+        async function loadChat(id) {
+            const chat = await dbGetChat(id);
+            if (!chat) { showToast("Chat not found."); removeLink(id); renderLinks(); return; }
+
+            if (activeInterval) { clearInterval(activeInterval); activeInterval = null; }
+            state.messages = chat.messages;
+            state.model = chat.model || MODELS[0];
+            state.currentId = id;
+            state.loading = false;
+
+            modelSel.value = state.model;
+            messagesEl.innerHTML = "";
+            state.messages.forEach(msg => {
+                appendMessage(msg.role).innerHTML = marked.parse(msg.content);
+            });
+
+            sendBtn.textContent = "Send";
+            sendBtn.classList.remove("is-loading");
+            inputEl.disabled = false;
+            stopBtn.style.display = "none";
+
+            renderLinks(); // refresh active highlight
+            scrollToBottom();
+            window.location.hash = "";  // clear any stale hash
+        }
+
+        // ── Save current conversation to IndexedDB ────────────────────────────────────
+
+        async function persistCurrentChat() {
+            if (state.messages.length === 0) return;
+            if (!state.currentId) state.currentId = generateId();
+            const label = firstUserLabel(state.messages);
+            const chat = {
+                id: state.currentId,
+                label,
+                model: state.model,
+                messages: state.messages,
+                createdAt: Date.now(),
+            };
+            await dbSaveChat(chat);
+            upsertLink(state.currentId, label, state.model);
+            renderLinks();
+        }
+
+        // ── New chat ──────────────────────────────────────────────────────────────────
+
+        function startNewChat() {
+            if (activeInterval) { clearInterval(activeInterval); activeInterval = null; }
+            state.messages = [];
+            state.loading = false;
+            state.currentId = null;
+            messagesEl.innerHTML = "";
+            window.location.hash = "";
+            inputEl.value = "";
+            inputEl.style.height = "auto";
+            sendBtn.textContent = "Send";
+            sendBtn.classList.remove("is-loading");
+            inputEl.disabled = false;
+            stopBtn.style.display = "none";
+            codeIcon.style.display = "none";
+            renderLinks();
+        }
+
+        newChatBtn.addEventListener("click", () => {
+            if (state.messages.length > 0 && !confirm("Start a new chat? Current conversation is already saved.")) return;
+            startNewChat();
+            inputEl.focus();
+        });
+
+        // ── Code block rendering ──────────────────────────────────────────────────────
+
+        function renderHighlightedBlock(rawLang, code) {
+            const lang = resolveLanguage(rawLang);
+            const grammar = Prism.languages[lang] || Prism.languages.plaintext;
+            const language = Prism.languages[lang] ? lang : "plaintext";
+            const highlighted = Prism.highlight(code, grammar, language);
+            const b64 = btoa(unescape(encodeURIComponent(code)));
+            return (
+                `<pre class="language-${language}">` +
+                `<button class="copy-btn" data-code="${b64}">Copy</button>` +
+                `<code class="language-${language}">${highlighted}</code>` +
+                `</pre>`
+            );
+        }
+
+        function renderPartialBlock(partialCode) {
+            return (
+                `<pre style="background:#0e0e14;border:1px solid var(--border);border-radius:8px;` +
+                `padding:16px 18px;overflow-x:auto;margin:0.75em 0">` +
+                `<code style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;` +
+                `line-height:1.6;color:#cdd3de">${esc(partialCode)}</code></pre>`
+            );
+        }
+
+        function renderStreaming(text) {
+            if (!text) return LOADER_HTML;
+            const FENCE_RE = /(```[\w#]*\n[\s\S]*?```)/g;
+            const parts = text.split(FENCE_RE);
+            let html = "";
+            for (const part of parts) {
+                if (FENCE_RE.test(part)) {
+                    FENCE_RE.lastIndex = 0;
+                    const m = part.match(/^```([\w#]*)\n?([\s\S]*?)```$/);
+                    if (m) html += renderHighlightedBlock(m[1], m[2]);
+                    continue;
+                }
+                const openIdx = part.lastIndexOf("```");
+                if (openIdx !== -1) {
+                    const before = part.slice(0, openIdx);
+                    if (before.trim()) html += marked.parse(before);
+                    const partial = part.slice(openIdx + 3).replace(/^[\w#]*\n?/, "");
+                    html += renderPartialBlock(partial);
+                } else {
+                    if (part.trim()) html += marked.parse(part);
+                }
+            }
+            return html;
+        }
+
+        marked.use({
+            renderer: {
+                code(token) {
+                    const rawLang = typeof token === "object" ? (token.lang || "") : "";
+                    const code = typeof token === "object" ? (token.text || "") : String(token);
+                    return renderHighlightedBlock(rawLang, code);
+                }
+            }
+        });
+
+        // ── Copy button (delegation) ──────────────────────────────────────────────────
+
+        document.addEventListener("click", e => {
+            const btn = e.target.closest(".copy-btn");
+            if (!btn) return;
+            const code = decodeURIComponent(escape(atob(btn.dataset.code)));
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = "Copied!"; btn.classList.add("copied");
+                setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+            });
+        });
+
+        // ── UI helpers ────────────────────────────────────────────────────────────────
+
+        function setLoading(on) {
+            state.loading = on;
+            sendBtn.textContent = on ? "···" : "Send";
+            sendBtn.classList.toggle("is-loading", on);
+            inputEl.disabled = on;
+            stopBtn.style.display = on ? "block" : "none";
+        }
+
+        function appendMessage(role) {
+            const wrap = document.createElement("div");
+            wrap.className = `msg ${role}`;
+            const label = document.createElement("b");
+            label.textContent = `${role}:`;
+            const content = document.createElement("div");
+            content.className = "msg-content";
+            wrap.appendChild(label);
+            wrap.appendChild(content);
+            messagesEl.appendChild(wrap);
+            return content;
+        }
+
+        function setContent(el, text, isFinal) {
+            el.innerHTML = isFinal ? marked.parse(text) : renderStreaming(text);
+        }
+
+        // ── Share modal ───────────────────────────────────────────────────────────────
+
+        function openShareModal(messages, model) {
+            const payload = JSON.stringify({ model, messages });
+            const compressed = LZString.compressToEncodedURIComponent(payload);
+            const url = window.location.origin + window.location.pathname + "#" + compressed;
+
+            modalUrl.textContent = url;
+
+            if (url.length > SHARE_WARN_CHARS) {
+                modalWarn.style.display = "block";
+                modalWarn.textContent =
+                    `⚠ This conversation is long (URL is ${url.length.toLocaleString()} chars). ` +
+                    `Some browsers may truncate it. Consider sharing shorter excerpts.`;
+            } else {
+                modalWarn.style.display = "none";
+            }
+
+            modalCopy.textContent = "Copy link";
+            modalCopy.classList.remove("done");
+            shareModal.classList.add("open");
+        }
+
+        modalCancel.addEventListener("click", () => shareModal.classList.remove("open"));
+        shareModal.addEventListener("click", e => { if (e.target === shareModal) shareModal.classList.remove("open"); });
+
+        modalCopy.addEventListener("click", () => {
+            const url = modalUrl.textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                modalCopy.textContent = "Copied!";
+                modalCopy.classList.add("done");
+                showToast("Link copied ✓");
+                setTimeout(() => shareModal.classList.remove("open"), 1200);
+            });
+        });
+
+        shareBtn.addEventListener("click", () => {
+            if (state.messages.length === 0) { showToast("Nothing to share yet."); return; }
+            openShareModal(state.messages, state.model);
+        });
+
+        // ── Load from URL hash (shared link) ─────────────────────────────────────────
+
+        function loadFromHash() {
+            const hash = window.location.hash.slice(1);
+            if (!hash) return;
+            try {
+                const payload = JSON.parse(LZString.decompressFromEncodedURIComponent(hash));
+                if (!payload?.messages) return;
+                state.messages = payload.messages;
+                state.model = payload.model || MODELS[0];
+                state.currentId = null;   // shared link = not yet in this browser's DB
+                modelSel.value = state.model;
+                messagesEl.innerHTML = "";
+                state.messages.forEach(msg => {
+                    appendMessage(msg.role).innerHTML = marked.parse(msg.content);
+                });
+                scrollToBottom();
+                showToast("Shared conversation loaded. Send a message to save it locally.");
+            } catch {
+                showToast("Could not load conversation from URL.");
+            }
+        }
+
+        // ── Stop streaming ────────────────────────────────────────────────────────────
+
+        stopBtn.addEventListener("click", () => {
+            if (activeInterval) { clearInterval(activeInterval); activeInterval = null; }
+            const lastMsg = state.messages.at(-1);
+            if (lastMsg?.role === "assistant") {
+                const lastEl = messagesEl.lastElementChild?.querySelector(".msg-content");
+                if (lastEl) setContent(lastEl, lastMsg.content, true);
+            }
+            setLoading(false);
+            persistCurrentChat();
+        });
+
+        // ── Textarea auto-resize ──────────────────────────────────────────────────────
+
+        inputEl.addEventListener("input", () => {
+            inputEl.style.height = "auto";
+            inputEl.style.height = Math.min(inputEl.scrollHeight, 220) + "px";
+        });
+
+        // ── Paste detection ───────────────────────────────────────────────────────────
+
+        let codeIconTimer = null;
+
+        inputEl.addEventListener("paste", e => {
+            const pasted = e.clipboardData.getData("text");
+            if (!looksLikeCode(pasted)) return;
+            e.preventDefault();
+            const before = inputEl.value.slice(0, inputEl.selectionStart);
+            const after = inputEl.value.slice(inputEl.selectionEnd);
+            inputEl.value = before + "```\n" + pasted + "\n```" + after;
+            inputEl.dispatchEvent(new Event("input"));
+            codeIcon.style.display = "flex";
+            if (codeIconTimer) clearTimeout(codeIconTimer);
+            codeIconTimer = setTimeout(() => { codeIcon.style.display = "none"; }, 2500);
+        });
+
+        // ── Send message ──────────────────────────────────────────────────────────────
+
+        inputEl.addEventListener("keydown", e => {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+
+        async function sendMessage() {
+            const text = inputEl.value.trim();
+            if (!text || state.loading) return;
+
+            inputEl.value = "";
+            inputEl.style.height = "auto";
+            codeIcon.style.display = "none";
+
+            state.messages.push({ role: "user", content: text });
+            appendMessage("user").innerHTML = marked.parse(text);
+
+            const assistantEl = appendMessage("assistant");
+            const assistantMsg = { role: "assistant", content: "" };
+            state.messages.push(assistantMsg);
+
+            setContent(assistantEl, "", false);
+            setLoading(true);
+
+
+            const cleanedMessages = state.messages
+                .filter(m => m.content && m.content.trim() !== "")
+                .map(m => ({
+                    role: m.role,
+                    content: typeof m.content === "string"
+                        ? m.content.trim()
+                        : String(m.content)
+                }));
+
+            const payload = {
+                model: state.model,
+                messages: cleanedMessages
+            };
+            
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await res.json();
+                const fullText = data.content || "";
+                let charIndex = 0;
+
+                activeInterval = setInterval(() => {
+                    if (charIndex < fullText.length) {
+                        assistantMsg.content += fullText[charIndex++];
+                        setContent(assistantEl, assistantMsg.content, false);
+                        scrollToBottom();
+                    } else {
+                        clearInterval(activeInterval);
+                        activeInterval = null;
+                        setContent(assistantEl, assistantMsg.content, true);
+                        setLoading(false);
+                        scrollToBottom(true);
+                        persistCurrentChat();  // ← auto-save after every response
+                    }
+                }, 10);
+
+            } catch (err) {
+                activeInterval = null;
+                setContent(assistantEl, `**Error:** ${err.message}`, true);
+                setLoading(false);
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+
+        // ── Init ──────────────────────────────────────────────────────────────────────
+
+        (async () => {
+            db = await openDB();
+            renderLinks();
+            loadFromHash();
+        })();
+
+    </script>
+</body>
+</html>
