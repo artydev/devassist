@@ -912,7 +912,7 @@
     <script>
     // ── Config ──────────────────────────────────────────────────────────────────
 
-        const API_URL = "/chat";
+        const API_URL = "/devassist/chat";
 
         const MODELS = [
             "openai/gpt-oss-120b",
@@ -1541,13 +1541,14 @@
             };
             
             try {
-                const res = await fetch(API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
+                    const res = await fetch(API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                    });
 
-                const data = await res.json();
+
+                    const data = await res.json();
                 const fullText = data.content || "";
                 let charIndex = 0;
 
