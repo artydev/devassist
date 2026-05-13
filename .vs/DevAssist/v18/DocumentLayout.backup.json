@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\temp\\DevAssistV2\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\services\\albertservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:services\\albertservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\devassist.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
@@ -46,7 +46,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 11,
+          "SelectedChildIndex": 13,
           "Children": [
             {
               "$type": "Bookmark",
@@ -67,6 +67,10 @@
             {
               "$type": "Bookmark",
               "Name": "ST:14:0:{2456bd12-ecf7-4988-a4a6-67d49173f565}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
               "$type": "Document",
@@ -130,7 +134,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "AlbertService.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Services\\AlbertService.cs",
               "RelativeDocumentMoniker": "Services\\AlbertService.cs",
@@ -138,25 +142,24 @@
               "RelativeToolTip": "Services\\AlbertService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-11T21:19:33.619Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-05-11T21:19:33.619Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "C:\\temp\\DevAssistV2\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAAACgAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAACgAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-05-11T21:18:34.607Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "appsettings.json",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\appsettings.json",
               "RelativeDocumentMoniker": "appsettings.json",
@@ -164,7 +167,8 @@
               "RelativeToolTip": "appsettings.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAADAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-05-11T21:18:16.077Z"
+              "WhenOpened": "2026-05-11T21:18:16.077Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",

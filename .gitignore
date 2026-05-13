@@ -85,4 +85,4 @@ Generated\ Files/
 *.tmp
 *.temp 
 
-.vs/
+.vs/*.*

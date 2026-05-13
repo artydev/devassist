@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "C:\\temp\\DevAssistV2\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\devassist.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:devassist.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\readme.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:readme.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
@@ -17,10 +25,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\devassist.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
       "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:devassist.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\devassist.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
-      "RelativeMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|solutionrelative:devassist.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E10B0CB0-34FE-3198-A484-C908545C9E8B}|DevAssist.csproj|c:\\temp\\devassistv2\\wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -46,7 +50,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 13,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -69,12 +73,21 @@
               "Name": "ST:14:0:{2456bd12-ecf7-4988-a4a6-67d49173f565}"
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "README.md",
+              "DocumentMoniker": "C:\\temp\\DevAssistV2\\README.md",
+              "RelativeDocumentMoniker": "README.md",
+              "ToolTip": "C:\\temp\\DevAssistV2\\README.md",
+              "RelativeToolTip": "README.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAA9AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-05-13T20:14:44.724Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "index.html",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\wwwroot\\index.html",
               "RelativeDocumentMoniker": "wwwroot\\index.html",
@@ -82,23 +95,25 @@
               "RelativeToolTip": "wwwroot\\index.html",
               "ViewState": "AgIAAPAFAAAAAAAAAAAAAAcGAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
-              "WhenOpened": "2026-05-11T21:22:51.543Z"
+              "WhenOpened": "2026-05-11T21:22:51.543Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 0,
               "Title": "DevAssist.csproj",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\DevAssist.csproj",
               "RelativeDocumentMoniker": "DevAssist.csproj",
               "ToolTip": "C:\\temp\\DevAssistV2\\DevAssist.csproj",
               "RelativeToolTip": "DevAssist.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAIwAYAAAASAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAIwAkAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-05-11T21:22:30.604Z"
+              "WhenOpened": "2026-05-11T21:22:30.604Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "IAlbertService.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Services\\IAlbertService.cs",
               "RelativeDocumentMoniker": "Services\\IAlbertService.cs",
@@ -110,7 +125,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "AlbertOptions.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Config\\AlbertOptions.cs",
               "RelativeDocumentMoniker": "Config\\AlbertOptions.cs",
@@ -122,7 +137,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "ChatModels.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Models\\ChatModels.cs",
               "RelativeDocumentMoniker": "Models\\ChatModels.cs",
@@ -134,7 +149,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "AlbertService.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Services\\AlbertService.cs",
               "RelativeDocumentMoniker": "Services\\AlbertService.cs",
@@ -146,7 +161,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -159,7 +174,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "appsettings.json",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\appsettings.json",
               "RelativeDocumentMoniker": "appsettings.json",
@@ -172,14 +187,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 5,
               "Title": "DevAssist",
               "DocumentMoniker": "C:\\temp\\DevAssistV2\\DevAssist.csproj",
               "RelativeDocumentMoniker": "DevAssist.csproj",
               "ToolTip": "C:\\temp\\DevAssistV2\\DevAssist.csproj",
               "RelativeToolTip": "DevAssist.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-05-11T21:18:09.005Z"
+              "WhenOpened": "2026-05-11T21:18:09.005Z",
+              "EditorCaption": ""
             }
           ]
         }
